@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر تنبؤ الفروع | Branch Predictor Lab — المبرمج مرتضى</title>
+<meta name="description" content="Run eight real branch predictors (bimodal, gshare, local two-level, tournament, perceptron) on your own branch trace and compare accuracy, MPKI and pipeline penalty. Bilingual Arabic/English. Programmer Mortada.">
+<style>
+:root{--bg:#070b18;--panel:rgba(255,255,255,.06);--panel2:rgba(255,255,255,.09);--line:rgba(255,255,255,.14);--txt:#eef2ff;--mut:#9fb0d8;--acc:#ff3b4e;--acc2:#22d3ee;--acc3:#a78bfa;--ok:#34d399;--warn:#fbbf24;--bad:#f87171}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(1000px 600px at 85% -10%,rgba(167,139,250,.28),transparent 60%),radial-gradient(900px 550px at 0% 0%,rgba(34,211,238,.22),transparent 55%),radial-gradient(700px 500px at 50% 110%,rgba(255,59,78,.16),transparent 60%),var(--bg);color:var(--txt);min-height:100vh}
+a{color:var(--acc2)}
+header{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);background:rgba(7,11,24,.72);border-bottom:1px solid var(--line)}
+.hwrap{max-width:1240px;margin:auto;display:flex;gap:14px;align-items:center;padding:12px 18px;flex-wrap:wrap}
+.logo{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#ffb3ba,#ff3b4e 45%,#b30f22);box-shadow:0 8px 24px rgba(255,59,78,.45);position:relative;flex:none;animation:floaty 3.2s ease-in-out infinite}
+.logo i{position:absolute;top:16px;width:8px;height:12px;border-radius:50%;background:#fff}
+.logo i:first-child{inset-inline-start:13px}.logo i:last-child{inset-inline-end:13px}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+h1{font-size:clamp(19px,3.4vw,29px);margin:0;line-height:1.25}
+.sub{color:var(--mut);font-size:13.5px;margin-top:2px}.spacer{flex:1}
+button,select,input,textarea{font:inherit;color:var(--txt)}
+.btn{min-height:44px;background:linear-gradient(135deg,#e11d48,#9f1239);border:0;border-radius:12px;padding:10px 16px;font-weight:700;cursor:pointer;transition:transform .18s,box-shadow .18s;box-shadow:0 6px 18px rgba(255,59,78,.3)}
+.btn:hover{transform:translateY(-2px)}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.ghost{background:var(--panel2);border:1px solid var(--line);box-shadow:none}
+.btn.cyan{background:linear-gradient(135deg,#0891b2,#22d3ee);color:#04222b;box-shadow:0 6px 18px rgba(34,211,238,.3)}
+.btn.small{padding:9px 12px;font-size:13px;border-radius:10px;min-height:44px}
+:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;backdrop-filter:blur(10px);box-shadow:0 18px 40px rgba(0,0,0,.35);animation:rise .55s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:linear-gradient(160deg,var(--panel2),rgba(255,255,255,.03));border:1px solid var(--line);border-radius:16px;padding:13px;position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:linear-gradient(var(--acc2),var(--acc3))}
+.kpi b{display:block;font-size:clamp(16px,2.4vw,24px);font-variant-numeric:tabular-nums;word-break:break-word}
+.kpi span{color:var(--mut);font-size:12.5px}
+.grid2{display:grid;grid-template-columns:1.05fr .95fr;gap:16px}@media(max-width:920px){.grid2{grid-template-columns:1fr}}
+h2{margin:0 0 6px;font-size:19px}.hint{color:var(--mut);font-size:13.5px;line-height:1.7}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px;margin:12px 0}
+label.f{display:block;font-size:12.5px;color:var(--mut)}label.f b{color:var(--txt);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:34px;cursor:pointer}
+select,input[type=number]{width:100%;background:#0d1530;border:1px solid var(--line);border-radius:10px;padding:9px;margin-top:5px;font-size:16px;min-height:44px}
+textarea{width:100%;min-height:110px;font-size:16px;background:#0d1530;border:1px solid var(--line);border-radius:12px;padding:11px;direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.6}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:10px 0}
+canvas.chart{width:100%;height:260px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-top:7px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px}
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:560px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:start;font-variant-numeric:tabular-nums}th{color:var(--mut)}
+tr.best td{background:rgba(52,211,153,.12);font-weight:700}
+.bar{height:9px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;min-width:70px}.bar i{display:block;height:100%;border-radius:99px;transition:width .6s ease}
+#log{max-height:170px;overflow:auto;font-size:13px;line-height:1.9;color:var(--mut)}#log b{color:var(--txt)}
+.verdict{border-radius:14px;padding:13px 15px;line-height:1.8;font-size:14.5px;border:1px solid var(--line);background:rgba(34,211,238,.08)}
+.pipe{display:flex;gap:8px;align-items:stretch;margin:12px 0;direction:ltr}
+.stage{flex:1;min-width:0;text-align:center;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 6px;position:relative;overflow:hidden}
+.stage b{display:block;font-size:13px}.stage span{color:var(--mut);font-size:11.5px}
+.stage::after{content:"";position:absolute;top:0;bottom:0;left:0;width:34%;background:linear-gradient(90deg,transparent,rgba(34,211,238,.35),transparent);animation:flow 2.2s linear infinite}
+.stage:nth-child(3)::after{animation-delay:.35s}.stage:nth-child(5)::after{animation-delay:.7s}.stage:nth-child(7)::after{animation-delay:1.05s}
+@keyframes flow{from{transform:translateX(-160%)}to{transform:translateX(340%)}}
+.arrow{align-self:center;color:var(--acc2);font-weight:900;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:translateX(0);opacity:.6}50%{transform:translateX(3px);opacity:1}}
+.chipPred{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.ok{background:rgba(52,211,153,.18);color:#6ee7b7}.miss{background:rgba(248,113,113,.18);color:#fca5a5}
+.kpi,.stage{transition:transform .18s,border-color .18s}.kpi:hover,.stage:hover{transform:translateY(-3px);border-color:rgba(34,211,238,.55)}tr:hover td{background:rgba(255,255,255,.04)}.chip:hover{border-color:var(--acc2)}a:hover{text-decoration:underline}
+footer{max-width:1240px;margin:8px auto 30px;padding:0 18px;color:var(--mut);font-size:14px;line-height:2}
+footer .card{text-align:center}
+#sabBtn{position:fixed;bottom:20px;inset-inline-end:20px;width:64px;height:64px;border-radius:50%;border:0;cursor:pointer;z-index:60;background:radial-gradient(circle at 32% 28%,#ffb3ba,#ff3b4e 48%,#b30f22);box-shadow:0 14px 34px rgba(255,59,78,.5);animation:floaty 3s ease-in-out infinite}
+#sabBtn i{position:absolute;top:22px;width:11px;height:16px;border-radius:50%;background:#fff;transition:transform .08s}
+#sabBtn i:first-child{left:19px}#sabBtn i:last-child{right:19px}
+#sabPanel{position:fixed;bottom:96px;inset-inline-end:20px;width:min(380px,calc(100vw - 32px));max-height:min(560px,calc(100vh - 120px));z-index:61;display:none;flex-direction:column;background:rgba(10,15,34,.97);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+#sabPanel.open{display:flex;animation:rise .3s ease both}
+.sabHead{padding:14px 16px;background:linear-gradient(135deg,rgba(255,59,78,.35),rgba(167,139,250,.25));font-weight:800;display:flex;justify-content:space-between;align-items:center}
+#sabMsgs{padding:14px;overflow:auto;display:flex;flex-direction:column;gap:9px;font-size:14px;line-height:1.75}
+.msg{padding:9px 12px;border-radius:14px;max-width:88%;white-space:pre-wrap}
+.msg.me{align-self:flex-end;background:rgba(34,211,238,.2)}.msg.bot{align-self:flex-start;background:rgba(255,255,255,.09)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;padding:0 14px 10px}
+.chip{min-height:44px;font-size:12.5px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 11px;cursor:pointer}
+.sabIn{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.sabIn input{flex:1;background:#0d1530;border:1px solid var(--line);border-radius:11px;padding:10px;min-width:0}
+@media(max-width:480px){.pipe{gap:4px}.stage{padding:10px 2px}.stage b{font-size:10.5px}.stage span{font-size:9.5px}.arrow{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="hwrap">
+<div class="logo" aria-hidden="true"><i></i><i></i></div>
+<div><h1 data-i="title"></h1><div class="sub" data-i="subtitle"></div></div>
+<div class="spacer"></div>
+<button class="btn ghost small" id="langBtn">English</button>
+</div></header>
+
+<main>
+<section class="dash" id="dash"></section>
+
+<div class="pipe" aria-hidden="true">
+<div class="stage"><b data-i="stFetch"></b><span>PC</span></div><div class="arrow">›</div>
+<div class="stage"><b data-i="stPredict"></b><span>T / NT ?</span></div><div class="arrow">›</div>
+<div class="stage"><b data-i="stExec"></b><span data-i="stResolve"></span></div><div class="arrow">›</div>
+<div class="stage"><b data-i="stUpdate"></b><span data-i="stTrain"></span></div>
+</div>
+
+<div class="grid2">
+<section class="card">
+<h2 data-i="traceTitle"></h2><div class="hint" data-i="traceHint"></div>
+<div class="controls">
+<label class="f"><span data-i="pattern"></span><select id="patternSel"></select></label>
+<label class="f"><span data-i="traceLen"></span><select id="lenSel"><option>500</option><option selected>2000</option><option>10000</option><option>50000</option></select></label>
+<label class="f"><span data-i="seed"></span><input type="number" id="seed" value="42" min="0" max="999999"></label>
+</div>
+<div class="row"><button class="btn cyan" id="genBtn" data-i="gen"></button>
+<button class="btn ghost small" id="expTraceBtn" data-i="expTrace"></button></div>
+<label class="f"><span data-i="pasteLabel"></span>
+<textarea id="pasteBox" spellcheck="false" placeholder="0x401000 T&#10;0x401040 N backward&#10;4202496,1"></textarea></label>
+<div class="row"><button class="btn ghost small" id="pasteBtn" data-i="usePaste"></button>
+<button class="btn ghost small" id="fileBtn" data-i="useFile"></button>
+<input type="file" id="fileIn" accept=".txt,.csv,.log,text/plain" hidden></div>
+<div class="verdict" id="verdict" aria-live="polite"></div>
+
+<h2 style="margin-top:18px" data-i="stepTitle"></h2><div class="hint" data-i="stepHint"></div>
+<label class="f"><span data-i="stepIdx"></span> <b id="stepV"></b>
+<input type="range" id="stepRange" min="0" max="0" value="0"></label>
+<div class="row"><button class="btn ghost small" id="prevBtn">◀</button>
+<button class="btn ghost small" id="nextBtn">▶</button>
+<button class="btn ghost small" id="playBtn" data-i="play"></button></div>
+<div id="stepBox"></div>
+</section>
+
+<section class="card">
+<h2 data-i="cfgTitle"></h2><div class="hint" data-i="cfgHint"></div>
+<div class="controls">
+<label class="f"><span data-i="entries"></span><select id="entriesSel"><option>64</option><option>256</option><option selected>1024</option><option>4096</option><option>16384</option></select></label>
+<label class="f"><span data-i="ghist"></span> <b id="ghistV"></b><input type="range" id="ghist" min="2" max="16" step="1" value="10"></label>
+<label class="f"><span data-i="lhist"></span> <b id="lhistV"></b><input type="range" id="lhist" min="2" max="12" step="1" value="8"></label>
+<label class="f"><span data-i="phist"></span> <b id="phistV"></b><input type="range" id="phist" min="4" max="32" step="1" value="16"></label>
+<label class="f"><span data-i="penalty"></span> <b id="penaltyV"></b><input type="range" id="penalty" min="1" max="40" step="1" value="15"></label>
+<label class="f"><span data-i="bpki"></span> <b id="bpkiV"></b><input type="range" id="bpki" min="20" max="400" step="5" value="150"></label>
+</div>
+<h2 data-i="chartTitle"></h2>
+<canvas class="chart" id="chart" width="900" height="520" role="img" aria-label="Predictor accuracy chart"></canvas>
+<div class="legend" id="chartLegend"></div>
+<h2 style="margin-top:16px" data-i="cumTitle"></h2>
+<canvas class="chart" id="cumChart" width="900" height="520" role="img" aria-label="Cumulative mispredictions chart"></canvas>
+<div class="row"><button class="btn ghost small" id="expCsvBtn" data-i="expCsv"></button>
+<button class="btn ghost small" id="expJsonBtn" data-i="expJson"></button></div>
+<h2 style="margin-top:14px" data-i="logTitle"></h2>
+<div id="log"></div>
+</section>
+</div>
+
+<section class="card" style="margin-top:16px">
+<h2 data-i="tableTitle"></h2><div class="hint" data-i="tableHint"></div>
+<div class="tblwrap" id="resTable" tabindex="0"></div>
+<h2 style="margin-top:18px" data-i="hotTitle"></h2>
+<div class="row"><label class="f" style="min-width:220px"><span data-i="hotPred"></span><select id="hotSel"></select></label></div>
+<div class="tblwrap" id="hotTable" tabindex="0"></div>
+</section>
+
+<section class="card" style="margin-top:16px">
+<h2 data-i="howTitle"></h2><div class="hint" id="howBody" style="font-size:14.5px"></div>
+</section>
+</main>
+
+<footer><div class="card">
+<div><b>المبرمج مرتضى / Programmer Mortada</b></div>
+<div>Instagram: <a href="https://instagram.com/hd34" target="_blank" rel="noopener">@hd34</a> · <a href="tel:+17633422732">+17633422732</a> · <a href="tel:+447576061496">+447576061496</a></div>
+<div data-i="footNote"></div>
+</div></footer>
+
+<button id="sabBtn" aria-label="Sabouna AI" aria-expanded="false" aria-controls="sabPanel"><i></i><i></i></button>
+<div id="sabPanel" role="dialog" aria-label="Sabouna AI">
+<div class="sabHead"><span>🔴 صابونة AI · Sabouna AI</span><button class="btn ghost small" id="sabClose" aria-label="Close">✕</button></div>
+<div id="sabMsgs" aria-live="polite"></div>
+<div class="chips" id="sabChips"></div>
+<div class="sabIn"><input id="sabInput" autocomplete="off" aria-label="Sabouna AI"><button class="btn small" id="sabSend" data-i="send"></button></div>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const PREDS=["staticNT","btfnt","oneBit","bimodal","gshare","local","tournament","perceptron"];
+const COLORS={staticNT:"#94a3b8",btfnt:"#64748b",oneBit:"#fbbf24",bimodal:"#22d3ee",gshare:"#34d399",local:"#a78bfa",tournament:"#f472b6",perceptron:"#ff3b4e"};
+const I={
+ar:{title:"مختبر تنبؤ الفروع في المعالج",subtitle:"ثمانية متنبئات حقيقية على أثر فروعك: دقة، MPKI، وكلفة خط الأنابيب — المبرمج مرتضى",
+traceTitle:"🧬 أثر الفروع (Branch Trace)",traceHint:"اختر نمطاً مولّداً ببذرة ثابتة (أنماط تعليمية معلنة، ليست قياسات من برنامج حقيقي)، أو الصق/ارفع أثراً حقيقياً من أدواتك: كل سطر «PC نتيجة» مثل 0x401000 T أو 4202496,1، وكلمة backward اختيارية لفرع خلفي. الفهرسة بـ(PC>>2) كما في المتنبئات الحقيقية. نمطا الحلقات والمتناوبة حتميان لا تتأثر نتيجتهما بالبذرة. الحد الأقصى للأثر الملصوق 200000 فرع.",
+pattern:"النمط المولّد",traceLen:"طول الأثر",seed:"بذرة العشوائية",gen:"▶ توليد وتشغيل الكل",expTrace:"تصدير الأثر CSV",
+pasteLabel:"أو الصق أثرك الحقيقي هنا",usePaste:"استخدام الأثر الملصوق",useFile:"رفع ملف أثر",
+stepTitle:"🔍 مفتش خطوة بخطوة",stepHint:"حرّك المؤشر لترى عند أي فرع ماذا تنبأ كل متنبئ فعلاً، وحالة سجل التاريخ العام GHR قبل التحديث.",stepIdx:"رقم الفرع",play:"▶ تشغيل تلقائي",pause:"⏸ إيقاف",
+cfgTitle:"⚙️ إعدادات المتنبئات",cfgHint:"كل تغيير يعيد تشغيل المتنبئات الثمانية على الأثر كاملاً فوراً. MPKI = الإخفاقات لكل 1000 تعليمة، محسوباً من كثافة الفروع التي تختارها.",
+entries:"مداخل الجدول",ghist:"بتات تاريخ Gshare العام",lhist:"بتات التاريخ المحلي",phist:"طول تاريخ Perceptron",penalty:"عقوبة الإخفاق (دورة)",bpki:"فروع لكل 1000 تعليمة",
+chartTitle:"📊 دقة كل متنبئ %",cumTitle:"📈 الإخفاقات التراكمية عبر الأثر",
+expCsv:"تصدير النتائج CSV",expJson:"تصدير النتائج JSON",logTitle:"🗂 سجل الأحداث",
+tableTitle:"🏆 مقارنة المتنبئات الثمانية",tableHint:"حجم التخزين تقدير بتات الحالة الفعلية لكل تصميم (عدادات/أوزان/سجلات)، لا مساحة سيليكون.",
+hotTitle:"🔥 أكثر الفروع إخفاقاً",hotPred:"المتنبئ المعروض",
+howTitle:"📘 كيف تستخدمه؟",send:"إرسال",stFetch:"جلب",stPredict:"تنبؤ",stExec:"تنفيذ",stResolve:"حسم النتيجة",stUpdate:"تحديث",stTrain:"تدريب الجداول",prev:"الفرع السابق",next:"الفرع التالي",chartAria:"رسم دقة المتنبئات",cumAria:"رسم الإخفاقات التراكمية",tooBig:"⚠️ الأثر أكبر من الحد المدعوم (200000 فرع / 8MB) — قسّمه أو اختصره ثم أعد المحاولة.",fileErr:"⚠️ تعذّرت قراءة الملف — تأكد أنه ملف نصي ثم أعد المحاولة.",close:"إغلاق",footNote:"أثرك ونتائجك تبقى على جهازك؛ الأسئلة العامة لصابونة تُرسل لخدمة صابونة للإجابة.",
+patterns:{nested:"حلقات متداخلة",correlated:"فروع مترابطة (if متسلسلة)",alternating:"أنماط متناوبة ودورية",biased:"فروع منحازة عشوائياً",interpreter:"مفسّر بايت كود (dispatch)",hard:"عشوائي صعب 50%"},
+predNames:{staticNT:"ثابت: غير مأخوذ",btfnt:"ثابت BTFNT",oneBit:"1-bit",bimodal:"Bimodal 2-bit",gshare:"Gshare",local:"محلي مستويان",tournament:"Tournament",perceptron:"Perceptron"},
+kpi:{branches:"فرع في الأثر",unique:"PC فريد",taken:"نسبة المأخوذ",best:"أفضل متنبئ",acc:"دقة الأفضل",mpki:"MPKI الأفضل",misses:"إخفاقات الأفضل",cycles:"دورات عقوبة الأفضل",alias:"تصادمات فهرسة",storage:"تخزين الأفضل (بت)"},
+th:{pred:"المتنبئ",acc:"الدقة %",miss:"إخفاقات",mpki:"MPKI",cyc:"دورات العقوبة",stor:"التخزين (بت)",bar:"الدقة"},
+hotTh:{pc:"PC",count:"مرات الظهور",taken:"مأخوذ %",miss:"إخفاقات",rate:"نسبة إخفاقه %"},
+step:(i,n,pc,taken,bw)=>`الفرع ${i} من ${n} — PC ‏${pc} — النتيجة الفعلية: ${taken?"مأخوذ T ✅":"غير مأخوذ N ⛔"}${bw?" — فرع خلفي (حلقة)":""}`,
+predOk:"صحيح",predMiss:"إخفاق",
+verdict:(name,acc,mpki,base)=>`🏆 الأفضل على هذا الأثر: ${name} بدقة ${acc}% وMPKI ‏${mpki} — مقابل ${base}% للثابت غير المأخوذ. جرّب تصغير الجدول لترى أثر التصادمات (aliasing).`,
+parseErr:(ok,bad)=>`قُرئ ${ok} فرعاً صالحاً وتُجاهل ${bad} سطراً غير مفهوم.`,
+noTrace:"⚠️ لا توجد فروع صالحة — الصق أسطراً بصيغة «0x401000 T» أو ولّد نمطاً.",
+logGen:(p,n)=>`وُلّد أثر «${p}» (${n} فرع) وشُغّلت المتنبئات الثمانية`,
+logPaste:n=>`استُخدم أثر ملصوق/مرفوع (${n} فرع)`,
+logCfg:"أُعيد التشغيل بإعدادات جديدة",
+how:`1) ولّد نمطاً أو الصق أثر فروع حقيقياً من محاكيك/أدواتك. 2) غيّر حجم الجدول وأطوال التاريخ وراقب اللوحة والجدول والرسوم تتحدث فوراً. 3) افحص خطوة بخطوة عند أي فرع. 4) قارن MPKI ودورات العقوبة وحجم التخزين، وصدّر النتائج.<br><b>صدق علمي:</b> المتنبئات الثمانية منفذة بقواعدها الحقيقية المنشورة (عدادات مشبعة، Gshare بـXOR مع GHR، محلي مستويان، Tournament (Bimodal مقابل Gshare) بمختار 2-bit يتحرك عند الاختلاف فقط، Perceptron جيمينيز-لين بعتبة θ=⌊1.93h+14⌋ وأوزان مشبعة). الأنماط المولّدة تعليمية معلنة وليست آثار برامج حقيقية؛ أثرك الملصوق يُحسب كما هو. لا يوجد هنا BTB ولا توقع هدف ولا خط أنابيب كامل — عقوبة الإخفاق رقم تختاره أنت. عند تجاوز بتات التاريخ العام بتات الفهرسة يُطوى GHR بـXOR على دفعات (folded history)، وPerceptron يستخدم مداخل/4 وحدات، وعدادات 2-bit تبدأ ضعيف-غير-مأخوذ والمختار ضعيف-Bimodal، ومؤشر التصادمات يقيس تصادم فهرسة PC الأساسية.`,
+sabHello:"أهلاً! أنا صابونة AI 🔴 اسألني عن هذا المختبر، أو عن نتائج أثرك الحالية، أو أي سؤال عام.",
+chips:["ما هذا المشروع؟","ما نتائج أثري الآن؟","ما الفرق بين Gshare وPerceptron؟","ماذا يعني MPKI؟","لماذا يخسر 1-bit في الحلقات؟"]},
+en:{title:"Branch Predictor Lab",subtitle:"Eight real predictors on your branch trace: accuracy, MPKI and pipeline penalty — Programmer Mortada",
+traceTitle:"🧬 Branch trace",traceHint:"Pick a seeded generated pattern (declared teaching patterns, not measurements from a real program), or paste/upload a real trace from your tools: one “PC outcome” per line like 0x401000 T or 4202496,1, with optional word backward. Indexing uses (PC>>2) as real predictors do. The nested-loop and alternating patterns are deterministic and ignore the seed. Pasted traces are capped at 200,000 branches.",
+pattern:"Generated pattern",traceLen:"Trace length",seed:"Random seed",gen:"▶ Generate & run all",expTrace:"Export trace CSV",
+pasteLabel:"Or paste your real trace here",usePaste:"Use pasted trace",useFile:"Upload trace file",
+stepTitle:"🔍 Step inspector",stepHint:"Move the slider to see what every predictor actually predicted at any branch, and the global history register before update.",stepIdx:"Branch #",play:"▶ Auto-play",pause:"⏸ Pause",
+cfgTitle:"⚙️ Predictor configuration",cfgHint:"Every change re-runs all eight predictors over the whole trace instantly. MPKI = mispredictions per 1000 instructions, from your chosen branch density.",
+entries:"Table entries",ghist:"Gshare global history bits",lhist:"Local history bits",phist:"Perceptron history length",penalty:"Mispredict penalty (cycles)",bpki:"Branches per 1000 instructions",
+chartTitle:"📊 Accuracy of each predictor %",cumTitle:"📈 Cumulative mispredictions over the trace",
+expCsv:"Export results CSV",expJson:"Export results JSON",logTitle:"🗂 Event log",
+tableTitle:"🏆 Eight-predictor comparison",tableHint:"Storage is the actual state bits of each design (counters/weights/registers), not silicon area.",
+hotTitle:"🔥 Most-mispredicted branches",hotPred:"Shown predictor",
+howTitle:"📘 How to use it",send:"Send",stFetch:"FETCH",stPredict:"PREDICT",stExec:"EXECUTE",stResolve:"resolve",stUpdate:"UPDATE",stTrain:"train tables",prev:"Previous branch",next:"Next branch",chartAria:"Predictor accuracy chart",cumAria:"Cumulative mispredictions chart",tooBig:"⚠️ Trace exceeds the supported limit (200,000 branches / 8 MB) — split or trim it and retry.",fileErr:"⚠️ Could not read that file — make sure it is a text file and retry.",close:"Close",footNote:"Your trace and results stay on your device; general Sabouna questions are sent to the Sabouna service for an answer.",
+patterns:{nested:"Nested loops",correlated:"Correlated branches (if-chain)",alternating:"Alternating & periodic patterns",biased:"Biased random branches",interpreter:"Bytecode interpreter dispatch",hard:"Hard random 50%"},
+predNames:{staticNT:"Static not-taken",btfnt:"Static BTFNT",oneBit:"1-bit",bimodal:"Bimodal 2-bit",gshare:"Gshare",local:"Local two-level",tournament:"Tournament",perceptron:"Perceptron"},
+kpi:{branches:"branches in trace",unique:"unique PCs",taken:"taken %",best:"best predictor",acc:"best accuracy",mpki:"best MPKI",misses:"best misses",cycles:"best penalty cycles",alias:"index collisions",storage:"best storage (bits)"},
+th:{pred:"Predictor",acc:"Accuracy %",miss:"Misses",mpki:"MPKI",cyc:"Penalty cycles",stor:"Storage (bits)",bar:"Accuracy"},
+hotTh:{pc:"PC",count:"seen",taken:"taken %",miss:"misses",rate:"its miss rate %"},
+step:(i,n,pc,taken,bw)=>`Branch ${i} of ${n} — PC ${pc} — actual: ${taken?"taken T ✅":"not taken N ⛔"}${bw?" — backward (loop) branch":""}`,
+predOk:"correct",predMiss:"miss",
+verdict:(name,acc,mpki,base)=>`🏆 Best on this trace: ${name} at ${acc}% accuracy, MPKI ${mpki} — vs ${base}% for static not-taken. Shrink the table to see aliasing bite.`,
+parseErr:(ok,bad)=>`Read ${ok} valid branches, ignored ${bad} unparsable lines.`,
+noTrace:"⚠️ No valid branches — paste lines like “0x401000 T” or generate a pattern.",
+logGen:(p,n)=>`Generated “${p}” trace (${n} branches), ran all eight predictors`,
+logPaste:n=>`Used pasted/uploaded trace (${n} branches)`,
+logCfg:"Re-ran with new configuration",
+how:`1) Generate a pattern or paste a real branch trace from your simulator/tools. 2) Change table size and history lengths and watch the dashboard, table and charts update instantly. 3) Inspect any branch step by step. 4) Compare MPKI, penalty cycles and storage, then export.<br><b>Scientific honesty:</b> all eight predictors implement their real published rules (saturating counters, gshare XOR with the GHR, local two-level, tournament (bimodal vs gshare) with a 2-bit chooser that moves only on disagreement, Jimenez–Lin perceptron with θ=⌊1.93h+14⌋ and saturating weights). Generated patterns are declared teaching patterns, not real program traces; your pasted trace is computed as-is. There is no BTB, target prediction or full pipeline here — the mispredict penalty is a number you choose. When global-history bits exceed index bits the GHR is XOR-folded in chunks (folded history), the perceptron uses entries/4 units, 2-bit counters start weakly-not-taken and the chooser weakly-bimodal, and the collision KPI measures base PC-index collisions.`,
+sabHello:"Hi! I'm Sabouna AI 🔴 Ask me about this lab, your trace's current results, or anything general.",
+chips:["What is this project?","What are my trace results now?","Gshare vs Perceptron?","What does MPKI mean?","Why does 1-bit lose on loops?"]}
+};
+let lang="ar", trace=[], results=null, stepIdx=0, playTimer=null, verdictMsg=null, hotManual=false;
+const fmt=(v,d=2)=>Number(v).toLocaleString(lang==="ar"?"ar-EG":"en-US",{maximumFractionDigits:d,minimumFractionDigits:0});
+const hex=pc=>"0x"+(pc>>>0).toString(16).toUpperCase();
+function mulberry(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function genTrace(pattern,n,seed){
+ const rnd=mulberry(seed),ev=[];const push=(pc,t,bw)=>{if(ev.length<n)ev.push({pc,taken:t?1:0,backward:!!bw})};
+ if(pattern==="nested"){while(ev.length<n){for(let o=0;o<6&&ev.length<n;o++){for(let i=0;i<12&&ev.length<n;i++){push(0x401040,i<11,1);push(0x401080,(i%3)!==0,0)}push(0x4010C0,o<5,1)}}}
+ else if(pattern==="correlated"){while(ev.length<n){const x=rnd()<0.5;push(0x402000,x,0);push(0x402040,x,0);push(0x402080,!x,0);push(0x4020C0,x&&rnd()<0.9,0)}}
+ else if(pattern==="alternating"){let i=0;while(ev.length<n){push(0x403000,i%2===0,0);push(0x403040,i%3!==2,1);push(0x403080,i%5<3,0);push(0x4030C0,i%7<6,1);i++}}
+ else if(pattern==="biased"){const ps=[[0x404000,.92,1],[0x404040,.08,0],[0x404080,.7,0],[0x4040C0,.3,0],[0x404100,.85,1],[0x404140,.55,0]];
+  while(ev.length<n)for(const[pc,p,bw]of ps)push(pc,rnd()<p,bw)}
+ else if(pattern==="interpreter"){let state=0;const trans=[[0,0,1,2],[1,1,3,0],[2,3,3,4],[3,0,4,4],[4,4,0,1]];
+  while(ev.length<n){push(0x405000+state*0x40,state%2===0,state===4);push(0x405200,rnd()<0.85,1);state=trans[state][Math.floor(rnd()*4)]}}
+ else{while(ev.length<n){const k=Math.floor(rnd()*64);push(0x406000+k*0x40,rnd()<0.5,k%10<3)}}
+ return ev.slice(0,n);
+}
+function parseTrace(text){
+ const ev=[];let bad=0;
+ for(const raw of text.split(/\r\n|\r|\n/)){
+  let line=raw.trim();if(!line||line.startsWith("#"))continue;
+  if(/^pc\s*[,;]\s*(taken|outcome|result)\b/i.test(line))continue;
+  line=line.split(/\s+#|\s+\/\//)[0].trim();
+  const m=line.match(/^(0x[0-9a-fA-F]+|\d+)\s*[,;:\s]\s*(not[\s-]?taken|nt|taken|t|n|1|0|true|false)\b(.*)$/i);
+  if(!m){bad++;continue}
+  const pcNum=parseInt(m[1],m[1].toLowerCase().startsWith("0x")?16:10);
+  if(!Number.isSafeInteger(pcNum)||pcNum>0xFFFFFFFF){bad++;continue}
+  const suffix=(m[3]||"").trim().toLowerCase();
+  let backward=false;
+  if(suffix==="")backward=false;
+  else if(/^[,;]?\s*(1|true|backward|back|loop)$/.test(suffix))backward=true;
+  else if(/^[,;]?\s*(0|false|forward|fwd)$/.test(suffix))backward=false;
+  else{bad++;continue}
+  const taken=/^(t|taken|1|true)$/i.test(m[2])?1:0;
+  ev.push({pc:pcNum>>>0,taken,backward});
+ }
+ return{ev,bad};
+}
+function cfg(){return{entries:+$("entriesSel").value,ghist:+$("ghist").value,lhist:+$("lhist").value,phist:+$("phist").value,penalty:+$("penalty").value,bpki:+$("bpki").value}}
+function storageBits(name,c){
+ const E=c.entries;
+ switch(name){
+  case "staticNT":case "btfnt":return 0;
+  case "oneBit":return E;
+  case "bimodal":return 2*E;
+  case "gshare":return 2*E+c.ghist;
+  case "local":return E*c.lhist+2*Math.pow(2,c.lhist);
+  case "tournament":return 6*E+c.ghist;
+  case "perceptron":return Math.max(16,E/4)*(c.phist+1)*8+c.phist;
+ }
+ return 0;
+}
+function runAll(ev,c,upto){
+ const n=upto==null?ev.length:Math.min(upto,ev.length);
+ const E=c.entries,mask=E-1,idxBits=Math.log2(E);
+ const fold=h=>{let x=h;while(x>mask)x=(x&mask)^(x>>idxBits);return x&mask};
+ const pIdx=pc=>(pc>>>2)&mask;
+ const sat=(arr,i,t)=>{arr[i]=Math.max(0,Math.min(3,arr[i]+(t?1:-1)))};
+ const one=new Uint8Array(E),bim=new Uint8Array(E).fill(1),gsh=new Uint8Array(E).fill(1);
+ const lht=new Uint32Array(E),pht=new Uint8Array(Math.pow(2,c.lhist)).fill(1);
+ const tBim=new Uint8Array(E).fill(1),tGsh=new Uint8Array(E).fill(1),chooser=new Uint8Array(E).fill(1);
+ const nPerc=Math.max(16,E/4),theta=Math.floor(1.93*c.phist+14);
+ const weights=Array.from({length:nPerc},()=>new Int16Array(c.phist+1));
+ let ghr=0,tGhr=0,pGhr=0;
+ const gMask=c.ghist>=32?0xFFFFFFFF:(1<<c.ghist)-1,lMask=(1<<c.lhist)-1;
+ const miss={},cum={},perPc={},captures=upto==null?[]:null,pcStats=new Map();
+ for(const p of PREDS){miss[p]=0;cum[p]=[];perPc[p]=new Map()}
+ const sampleEvery=Math.max(1,Math.ceil(ev.length/240));
+ let capture=null;
+ for(let i=0;i<n;i++){
+  const{pc,taken,backward}=ev[i],ix=pIdx(pc);
+  const gIx=(ix^fold(ghr))&mask,tGIx=(ix^fold(tGhr))&mask;
+  const lHist=lht[ix]&lMask;
+  const pw=weights[(pc>>>2)%nPerc];
+  let y=pw[0];for(let k=0;k<c.phist;k++)y+=pw[k+1]*(((pGhr>>k)&1)?1:-1);
+  const pred={
+   staticNT:0,btfnt:backward?1:0,oneBit:one[ix],bimodal:bim[ix]>=2?1:0,
+   gshare:gsh[gIx]>=2?1:0,local:pht[lHist]>=2?1:0,
+   tournament:(chooser[ix]>=2?(tGsh[tGIx]>=2?1:0):(tBim[ix]>=2?1:0)),
+   perceptron:y>=0?1:0};
+  if(captures)captures.push({pred:{...pred},ghr,gIx,y,theta,chooser:chooser[ix]});
+  if(upto!=null&&i===n-1)capture={pred:{...pred},ghr,gIx,y,theta,chooser:chooser[ix]};
+  for(const p of PREDS){
+   const wrong=pred[p]!==taken?1:0;miss[p]+=wrong;
+   perPc[p].set(pc,(perPc[p].get(pc)||0)+wrong);
+   if(i%sampleEvery===0||i===n-1)cum[p].push({i:i+1,miss:miss[p]});
+  }
+  let ps=pcStats.get(pc);if(!ps){ps={pc,count:0,taken:0};pcStats.set(pc,ps)}ps.count++;ps.taken+=taken;
+  one[ix]=taken;sat(bim,ix,taken);sat(gsh,gIx,taken);
+  sat(pht,lHist,taken);lht[ix]=((lHist<<1)|taken)&lMask;
+  const tb=tBim[ix]>=2?1:0,tg=tGsh[tGIx]>=2?1:0;
+  if(tb!==tg)sat(chooser,ix,tg===taken?1:0);
+  sat(tBim,ix,taken);sat(tGsh,tGIx,taken);
+  if(pred.perceptron!==taken||Math.abs(y)<=theta){
+   const t=taken?1:-1,clampW=v=>Math.max(-128,Math.min(127,v));
+   pw[0]=clampW(pw[0]+t);
+   for(let k=0;k<c.phist;k++){const xi=((pGhr>>k)&1)?1:-1;pw[k+1]=clampW(pw[k+1]+(t===xi?1:-1))}
+  }
+  ghr=((ghr<<1)|taken)&gMask;tGhr=((tGhr<<1)|taken)&gMask;
+  pGhr=c.phist>=31?((pGhr<<1)|taken)>>>0:((pGhr<<1)|taken)&((1<<c.phist)-1);
+ }
+ const totalInstr=c.bpki>0?n/(c.bpki/1000):n;
+ const rows=PREDS.map(p=>({name:p,miss:miss[p],acc:n?100*(1-miss[p]/n):0,
+  mpki:totalInstr?miss[p]/totalInstr*1000:0,cycles:miss[p]*c.penalty,storage:storageBits(p,c)}));
+ rows.sort((a,b)=>a.miss-b.miss||a.storage-b.storage);
+ return{n,rows,miss,cum,perPc,pcStats,capture,captures};
+}
+const logs=[];
+function renderLog(){$("log").innerHTML=logs.map(e=>`<div>• ${e(I[lang])}</div>`).join("")}
+function addLog(fn){logs.unshift(fn);if(logs.length>30)logs.pop();renderLog()}
+function aliasCount(){const c=cfg(),seen=new Map();let col=0;
+ for(const pc of new Set(trace.map(e=>e.pc))){const ix=(pc>>>2)&(c.entries-1);
+  if(seen.has(ix)&&seen.get(ix)!==pc)col++;else seen.set(ix,pc)}
+ return col}
+function renderDash(){
+ const t=I[lang];if(!results||!results.n){$("dash").innerHTML="";return}
+ if(!results.agg)results.agg={uniq:new Set(trace.map(e=>e.pc)).size,
+  takenPct:100*trace.reduce((s,e)=>s+e.taken,0)/trace.length,alias:aliasCount()};
+ const best=results.rows[0],uniq=results.agg.uniq,takenPct=results.agg.takenPct;
+ const k=[[fmt(trace.length,0),t.kpi.branches],[fmt(uniq,0),t.kpi.unique],[fmt(takenPct,1)+"%",t.kpi.taken],
+  [t.predNames[best.name],t.kpi.best],[fmt(best.acc,2)+"%",t.kpi.acc],[fmt(best.mpki,2),t.kpi.mpki],
+  [fmt(best.miss,0),t.kpi.misses],[fmt(best.cycles,0),t.kpi.cycles],[fmt(results.agg.alias,0),t.kpi.alias],
+  [fmt(best.storage,0),t.kpi.storage]];
+ $("dash").innerHTML=k.map(([v,s])=>`<div class="kpi"><b>${v}</b><span>${s}</span></div>`).join("");
+}
+function setupCanvas(cv){
+ const w=cv.clientWidth||900,h=260,dpr=Math.min(2,window.devicePixelRatio||1);
+ if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+ const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ return{ctx,W:w,H:h};
+}
+function drawBars(){
+ const{ctx,W,H}=setupCanvas($("chart"));
+ if(!results)return;
+ const rows=[...results.rows].sort((a,b)=>PREDS.indexOf(a.name)-PREDS.indexOf(b.name));
+ const pad=W<480?38:54,bw=(W-pad*2)/rows.length,base=H-72,top=30,fs=W<480?10:13;
+ ctx.strokeStyle="rgba(255,255,255,.18)";ctx.fillStyle="#9fb0d8";ctx.font=fs+"px system-ui";ctx.textAlign="center";
+ for(const g of [0,25,50,75,100]){const y=base-(base-top)*g/100;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-pad,y);ctx.stroke();ctx.fillText(fmt(g,0)+"%",pad-20,y+4)}
+ rows.forEach((r,i)=>{const h=(base-top)*r.acc/100,x=pad+i*bw+bw*0.18;
+  ctx.fillStyle=COLORS[r.name];ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(x,base-h,bw*0.64,Math.max(h,2),5);else ctx.rect(x,base-h,bw*0.64,Math.max(h,2));
+  ctx.fill();
+  ctx.fillStyle="#eef2ff";ctx.font="bold "+fs+"px system-ui";ctx.fillText(fmt(r.acc,1),x+bw*0.32,base-h-6);
+  ctx.fillStyle="#9fb0d8";ctx.font=(fs-2)+"px system-ui";ctx.textAlign="center";
+  const SHORT={staticNT:"NT",btfnt:"BTFNT",oneBit:"1-bit",bimodal:"Bimodal",gshare:"Gshare",local:"Local",tournament:"Tourn.",perceptron:"Perc."};
+  ctx.fillText(SHORT[r.name],x+bw*0.32,base+18)});
+ $("chartLegend").innerHTML=PREDS.map(p=>`<span><i class="dot" style="background:${COLORS[p]}"></i>${I[lang].predNames[p]}</span>`).join("");
+}
+function drawCum(){
+ const{ctx,W,H}=setupCanvas($("cumChart"));
+ if(!results||!results.n)return;
+ const pad=W<480?42:60,base=H-40,top=22,right=W-18,fs=W<480?10:13;
+ const maxMiss=Math.max(1,...PREDS.map(p=>results.miss[p]));
+ ctx.strokeStyle="rgba(255,255,255,.18)";ctx.fillStyle="#9fb0d8";ctx.font=fs+"px system-ui";ctx.textAlign="center";
+ for(const g of [0,.5,1]){const y=base-(base-top)*g;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(right,y);ctx.stroke();
+  ctx.fillText(fmt(Math.round(maxMiss*g),0),pad-20,y+4)}
+ for(const p of PREDS){ctx.strokeStyle=COLORS[p];ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(pad,base);
+  results.cum[p].forEach(pt=>{const x=pad+(right-pad)*pt.i/results.n,y=base-(base-top)*pt.miss/maxMiss;ctx.lineTo(x,y)});ctx.stroke();
+  const last=results.cum[p][results.cum[p].length-1];
+  if(last){ctx.fillStyle=COLORS[p];ctx.beginPath();ctx.arc(pad+(right-pad)*last.i/results.n,base-(base-top)*last.miss/maxMiss,3,0,7);ctx.fill()}}
+ ctx.lineWidth=1;ctx.fillStyle="#9fb0d8";ctx.fillText(fmt(0,0),pad,H-14);ctx.fillText(fmt(results.n,0),right-16,H-14);
+}
+function renderTable(instant){
+ const t=I[lang];if(!results){$("resTable").innerHTML="";return}
+ $("resTable").innerHTML=`<table><thead><tr><th>${t.th.pred}</th><th>${t.th.bar}</th><th>${t.th.acc}</th><th>${t.th.miss}</th><th>${t.th.mpki}</th><th>${t.th.cyc}</th><th>${t.th.stor}</th></tr></thead><tbody>${
+  results.rows.map((r,i)=>`<tr class="${i===0?"best":""}"><td><i class="dot" style="background:${COLORS[r.name]}"></i>${t.predNames[r.name]}${i===0?" 🏆":""}</td>
+  <td><div class="bar"><i data-w="${r.acc}" style="width:${instant?r.acc:0}%;background:${COLORS[r.name]}"></i></div></td>
+  <td>${fmt(r.acc,2)}</td><td>${fmt(r.miss,0)}</td><td>${fmt(r.mpki,2)}</td><td>${fmt(r.cycles,0)}</td><td>${fmt(r.storage,0)}</td></tr>`).join("")
+ }</tbody></table>`;
+ requestAnimationFrame(()=>$("resTable").querySelectorAll(".bar i").forEach(el=>el.style.width=el.dataset.w+"%"));
+}
+function renderHot(){
+ const t=I[lang];if(!results){$("hotTable").innerHTML="";return}
+ const p=$("hotSel").value||results.rows[0].name;
+ const rows=[...results.pcStats.values()].map(r=>({...r,miss:results.perPc[p].get(r.pc)||0})).sort((a,b)=>b.miss-a.miss||b.count-a.count).slice(0,10);
+ $("hotTable").innerHTML=`<table><thead><tr><th>${t.hotTh.pc}</th><th>${t.hotTh.count}</th><th>${t.hotTh.taken}</th><th>${t.hotTh.miss}</th><th>${t.hotTh.rate}</th></tr></thead><tbody>${
+  rows.map(r=>`<tr><td>${hex(r.pc)}</td><td>${fmt(r.count,0)}</td><td>${fmt(100*r.taken/r.count,1)}</td><td>${fmt(r.miss,0)}</td><td>${fmt(100*r.miss/r.count,1)}</td></tr>`).join("")
+ }</tbody></table>`;
+}
+function renderStep(){
+ const t=I[lang],box=$("stepBox");
+ if(!trace.length){box.innerHTML="";$("stepV").textContent="—";return}
+ stepIdx=Math.max(0,Math.min(stepIdx,trace.length-1));
+ $("stepRange").max=trace.length-1;$("stepRange").value=stepIdx;
+ $("stepV").textContent=fmt(stepIdx+1,0)+" / "+fmt(trace.length,0);
+ const ev=trace[stepIdx],cap=(results&&results.captures&&results.captures[stepIdx])||runAll(trace,cfg(),stepIdx+1).capture;
+ box.innerHTML=`<div class="verdict">${t.step(fmt(stepIdx+1,0),fmt(trace.length,0),hex(ev.pc),ev.taken,ev.backward)}<br>
+ <span class="hint">GHR=${cap.ghr.toString(2).padStart(cfg().ghist,"0")} · gshare idx=${fmt(cap.gIx,0)} · perceptron y=${fmt(cap.y,0)} (θ=${fmt(cap.theta,0)}) · chooser=${fmt(cap.chooser,0)} → ${cap.chooser>=2?"Gshare":"Bimodal"}</span></div>
+ <div class="tblwrap" style="margin-top:10px"><table style="min-width:420px"><tbody>${
+  PREDS.map(p=>{const ok=cap.pred[p]===ev.taken;
+   return `<tr><td><i class="dot" style="background:${COLORS[p]}"></i>${t.predNames[p]}</td><td>${cap.pred[p]?"T":"N"}</td><td><span class="chipPred ${ok?"ok":"miss"}">${ok?t.predOk+" ✓":t.predMiss+" ✗"}</span></td></tr>`}).join("")
+ }</tbody></table></div>`;
+}
+function renderAll(){
+ renderDash();drawBars();drawCum();renderTable();renderHot();renderStep();
+ const t=I[lang];
+ if(verdictMsg)$("verdict").textContent=verdictMsg(t);
+ else if(results&&results.n){const best=results.rows[0],base=results.rows.find(r=>r.name==="staticNT");
+  $("verdict").textContent=t.verdict(t.predNames[best.name],fmt(best.acc,2),fmt(best.mpki,2),fmt(base.acc,2))+(cfg().entries<=64?(lang==="ar"?" (الجدول عند حدّه الأدنى أصلاً.)":" (Table already at its minimum.)"):"")}
+}
+function rerun(logIt){
+ results=trace.length?runAll(trace,cfg()):null;
+ if(results&&!hotManual)$("hotSel").value=results.rows[0].name;
+ if(logIt)addLog(t=>t.logCfg);
+ renderAll();
+}
+function download(name,content,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function syncLabels(){$("ghistV").textContent=fmt(+$("ghist").value,0);$("lhistV").textContent=fmt(+$("lhist").value,0);
+ $("phistV").textContent=fmt(+$("phist").value,0);$("penaltyV").textContent=fmt(+$("penalty").value,0);$("bpkiV").textContent=fmt(+$("bpki").value,0)}
+function applyLang(){
+ const t=I[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ document.querySelectorAll("[data-i]").forEach(el=>{const k=el.dataset.i;if(t[k])el.textContent=t[k]});
+ $("langBtn").textContent=lang==="ar"?"English":"العربية";
+ const curP=$("patternSel").value||"correlated";
+ $("patternSel").innerHTML=Object.entries(t.patterns).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+ $("patternSel").value=curP;
+ const curH=$("hotSel").value||(results?results.rows[0].name:"");
+ $("hotSel").innerHTML=PREDS.map(p=>`<option value="${p}">${t.predNames[p]}</option>`).join("");
+ if(curH)$("hotSel").value=curH;
+ $("howBody").innerHTML=t.how;document.title=lang==="ar"?t.title+" | Branch Predictor Lab — المبرمج مرتضى":"Branch Predictor Lab — Programmer Mortada";
+ $("sabClose").setAttribute("aria-label",t.close);$("prevBtn").setAttribute("aria-label",t.prev);$("nextBtn").setAttribute("aria-label",t.next);
+ $("chart").setAttribute("aria-label",t.chartAria);$("cumChart").setAttribute("aria-label",t.cumAria);
+ renderLog();
+ $("playBtn").textContent=playTimer?t.pause:t.play;
+ $("sabInput").placeholder=lang==="ar"?"اكتب سؤالك لصابونة…":"Ask Sabouna…";
+ $("sabChips").innerHTML=t.chips.map(c=>`<button class="chip">${c}</button>`).join("");
+ $("sabChips").querySelectorAll(".chip").forEach(c=>c.onclick=()=>askSab(c.textContent));
+ syncLabels();renderAll();
+}
+$("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";applyLang()};
+$("genBtn").onclick=()=>{verdictMsg=null;stopPlay();trace=genTrace($("patternSel").value,+$("lenSel").value,+$("seed").value||0);
+ stepIdx=0;const pk=$("patternSel").value,pl=trace.length;addLog(t=>t.logGen(t.patterns[pk],fmt(pl,0)));rerun(false)};
+function useParsed(text){
+ if(text.length>8*1024*1024){verdictMsg=t=>t.tooBig;renderAll();return}
+ const{ev,bad}=parseTrace(text);
+ if(!ev.length){verdictMsg=t=>t.noTrace;renderAll();return}
+ if(ev.length>200000){verdictMsg=t=>t.tooBig;renderAll();return}
+ verdictMsg=null;stopPlay();trace=ev;stepIdx=0;addLog(t=>t.logPaste(fmt(ev.length,0))+" — "+t.parseErr(fmt(ev.length,0),fmt(bad,0)));rerun(false);
+}
+$("pasteBtn").onclick=()=>useParsed($("pasteBox").value);
+$("fileBtn").onclick=()=>$("fileIn").click();
+$("fileIn").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+ if(f.size>8*1024*1024){verdictMsg=t=>t.tooBig;renderAll();return}
+ try{useParsed(await f.text())}catch(_){verdictMsg=t=>t.fileErr;renderAll()}};
+let cfgQueued=false;
+["entriesSel","ghist","lhist","phist"].forEach(id=>$(id).addEventListener("input",()=>{syncLabels();
+ if(cfgQueued)return;cfgQueued=true;requestAnimationFrame(()=>{cfgQueued=false;rerun(false)})}));
+["penalty","bpki"].forEach(id=>$(id).addEventListener("input",()=>{syncLabels();if(!results)return;
+ const c=cfg();for(const r of results.rows){r.cycles=r.miss*c.penalty;r.mpki=results.n?r.miss/results.n*c.bpki:0}
+ renderDash();renderTable(true);const t=I[lang],best=results.rows[0],base=results.rows.find(r=>r.name==="staticNT");
+ if(!verdictMsg)$("verdict").textContent=t.verdict(t.predNames[best.name],fmt(best.acc,2),fmt(best.mpki,2),fmt(base.acc,2))}));
+$("hotSel").onchange=()=>{hotManual=true;renderHot()};
+$("stepRange").addEventListener("input",e=>{stepIdx=+e.target.value;renderStep()});
+$("prevBtn").onclick=()=>{stepIdx--;renderStep()};
+$("nextBtn").onclick=()=>{stepIdx++;renderStep()};
+function stopPlay(){if(playTimer){clearInterval(playTimer);playTimer=null}$("playBtn").textContent=I[lang].play}
+$("playBtn").onclick=()=>{
+ if(playTimer){stopPlay();return}
+ if(stepIdx>=trace.length-1)stepIdx=0;
+ playTimer=setInterval(()=>{if(stepIdx>=trace.length-1){stopPlay();return}stepIdx++;renderStep()},450);
+ $("playBtn").textContent=I[lang].pause;renderStep()};
+$("expTraceBtn").onclick=()=>download("branch-trace.csv","pc,taken,backward\n"+trace.map(e=>`${hex(e.pc)},${e.taken},${e.backward?1:0}`).join("\n"),"text/csv");
+$("expCsvBtn").onclick=()=>{if(!results)return;
+ const c=cfg();
+ download("branch-predictor-results.csv","predictor,accuracy_pct,misses,mpki,penalty_cycles,storage_bits,branches,entries,ghist,lhist,phist,penalty,bpki\n"+
+ results.rows.map(r=>[r.name,r.acc.toFixed(4),r.miss,r.mpki.toFixed(4),r.cycles,r.storage,trace.length,c.entries,c.ghist,c.lhist,c.phist,c.penalty,c.bpki].join(",")).join("\n"),"text/csv")};
+$("expJsonBtn").onclick=()=>{if(!results)return;
+ download("branch-predictor-results.json",JSON.stringify({app:"branch-predictor-lab",branches:trace.length,config:cfg(),results:results.rows.map(r=>({...r,acc:+r.acc.toFixed(4),mpki:+r.mpki.toFixed(4)}))},null,2),"application/json")};
+/* Sabouna AI assistant */
+const sabHistory=[];let sabOpened=false;
+function sabAdd(text,me){const d=document.createElement("div");d.className="msg "+(me?"me":"bot");d.textContent=text;$("sabMsgs").appendChild(d);$("sabMsgs").scrollTop=1e9;return d}
+function localAnswer(q){
+ const s=q.toLowerCase(),ar=lang==="ar",best=results&&results.rows[0];
+ if(/كيف (أستخدم|استخدم)|شلون (أستخدم|استخدم|اشغله|أشغله|اشغل|أشغل|يشتغل)|طريقة (ال)?استخدام|كيفية استخدام|how (do i|to) (use|run)|how.*(use|run).*(lab|project|trace)/.test(s))return ar
+  ?"ولّد نمطاً أو الصق أثرك (سطر لكل فرع: PC ثم T/N)، غيّر حجم الجدول وأطوال التاريخ، راقب الجدول والرسوم، وافحص أي فرع بالمؤشر خطوة بخطوة، ثم صدّر النتائج CSV/JSON."
+  :"Generate a pattern or paste your trace (one branch per line: PC then T/N), change table size and history lengths, watch the table and charts, inspect any branch with the step slider, then export CSV/JSON.";
+ const ALIAS={btfnt:["btfnt","static btfnt","الثابت الخلفي"],staticNT:["static not","staticnt","ثابت غير","الثابت غير"],oneBit:["1-bit","1 bit","one bit","بت واحد"],bimodal:["bimodal","ثنائي"],gshare:["gshare","جي شير"],local:["local","المحلي","محلي"],tournament:["tournament","البطولة","بطولة"],perceptron:["perceptron","بيرسبترون","المدرك"]};
+ const named=Object.keys(ALIAS).find(pn=>ALIAS[pn].some(a=>s.includes(a)));
+ if(named&&/دقة|accura|إخفاق|miss|نتائج|results|الآن|now|trace|أثر/.test(s)&&results){
+  const r=results.rows.find(x=>x.name===named);
+  return ar?`${I.ar.predNames[named]} على أثرك الآن: دقة ${fmt(r.acc,2)}%، إخفاقات ${fmt(r.miss,0)}، MPKI ‏${fmt(r.mpki,2)}، دورات عقوبة ${fmt(r.cycles,0)}، تخزين ${fmt(r.storage,0)} بت.`
+   :`${I.en.predNames[named]} on your trace now: ${fmt(r.acc,2)}% accuracy, ${fmt(r.miss,0)} misses, MPKI ${fmt(r.mpki,2)}, ${fmt(r.cycles,0)} penalty cycles, ${fmt(r.storage,0)} storage bits.`}
+ if(/لوحة التحكم|مؤشرات|dashboard|indicators/.test(s))return ar
+  ?`لوحة التحكم تعرض 10 مؤشرات محسوبة من أثرك: عدد الفروع والـPC الفريدة ونسبة المأخوذ، وأفضل متنبئ ودقته وMPKI وإخفاقاته ودورات عقوبته وتخزينه بالبت، وتصادمات فهرسة PC. الأفضل الآن ${best?I.ar.predNames[best.name]+" بدقة "+fmt(best.acc,2)+"%":"—"}.`
+  :`The dashboard shows 10 indicators computed from your trace: branches, unique PCs, taken %, and the best predictor with its accuracy, MPKI, misses, penalty cycles and storage bits, plus PC-index collisions. Best now: ${best?I.en.predNames[best.name]+" at "+fmt(best.acc,2)+"%":"—"}.`;
+ if(/نتائج|النتائج|results|أثري|my trace/.test(s)){
+  if(!best)return ar?"لا يوجد أثر مشغّل بعد — ولّد نمطاً أو الصق أثرك أولاً.":"No trace run yet — generate a pattern or paste your trace first.";
+  return ar?`نتائج أثرك الآن: ${trace.length} فرعاً، الأفضل ${I.ar.predNames[best.name]} بدقة ${fmt(best.acc,2)}% وإخفاقات ${best.miss} وMPKI ‏${fmt(best.mpki,2)} ودورات عقوبة ${fmt(best.cycles,0)} بتخزين ${fmt(best.storage,0)} بت.`
+   :`Your trace now: ${trace.length} branches; best is ${I.en.predNames[best.name]} at ${fmt(best.acc,2)}% accuracy, ${best.miss} misses, MPKI ${fmt(best.mpki,2)}, ${fmt(best.cycles,0)} penalty cycles, ${fmt(best.storage,0)} storage bits.`}
+ if(/gshare|perceptron|الفرق بين.*(متنبئ|تنبؤ)/.test(s))return ar
+  ?"Gshare يفهرس جدول عدادات 2-bit بـXOR بين PC وسجل التاريخ العام GHR، فيلتقط ارتباط الفروع ببعضها. Perceptron يجمع أوزاناً موقعة على تاريخ أطول بكثير (ناتج y) ويتدرب عند الخطأ أو ضعف الثقة |y|≤θ، فيتدرج خطياً مع طول التاريخ بدل انفجار الجدول. قارنهما على نمط «فروع مترابطة» ثم «مفسّر بايت كود»."
+  :"Gshare indexes a 2-bit counter table by PC XOR global history (GHR), capturing branch correlation. A perceptron sums signed weights over a much longer history (output y) and trains on a miss or low confidence |y|≤θ, scaling linearly with history instead of exploding the table. Compare them on the correlated and interpreter patterns.";
+ if(/mpki/.test(s))return ar
+  ?`MPKI = إخفاقات التنبؤ لكل 1000 تعليمة منفذة، وهو المقياس القياسي لأن أثره على الأداء يعتمد على كثافة الفروع. هنا يُحسب من إخفاقات الأثر وكثافة الفروع التي اخترتها (${cfg().bpki} لكل 1000). الأفضل الآن MPKI ‏${best?fmt(best.mpki,2):"—"}.`
+  :`MPKI = mispredictions per 1000 retired instructions, the standard metric because performance impact depends on branch density. Here it comes from trace misses and your chosen density (${cfg().bpki} per 1000). Best now: MPKI ${best?fmt(best.mpki,2):"—"}.`;
+ if(/1-bit|١-بت|يخسر.*حلقة|lose.*loop/.test(s))return ar
+  ?"متنبئ 1-bit يقلب رأيه عند أول نتيجة مخالفة، ففي حلقة تتكرر 11 مرة ثم تخرج مرة يخفق مرتين كل دورة: عند الخروج وعند أول تكرار بعدها. عداد 2-bit المشبع يحتاج مخالفتين متتاليتين ليقلب، فيخفق مرة واحدة فقط عند الخروج. جرّب نمط «حلقات متداخلة» وقارن."
+  :"A 1-bit predictor flips on the first contrary outcome, so a loop taken 11 times then exiting misses twice per cycle: at the exit and at the first taken after it. A 2-bit saturating counter needs two contrary outcomes to flip, missing only at the exit. Try the nested-loops pattern and compare.";
+ if(/هذا المشروع|هذا المختبر|this (project|lab|app)|what is this/.test(s))return ar
+  ?"مختبر تنبؤ فروع حقيقي: ثمانية متنبئات بقواعدها المنشورة (ثابت غير مأخوذ، ثابت BTFNT، ‏1-bit، Bimodal، Gshare، محلي مستويان، Tournament، Perceptron) تعمل على أثر فروع تولّده أو تلصقه من أدواتك، مع لوحة مؤشرات وMPKI ودورات عقوبة وحجم تخزين ومفتش خطوة بخطوة وتصدير. من المبرمج مرتضى."
+  :"A real branch-prediction lab: eight predictors with their published rules (static not-taken, static BTFNT, 1-bit, bimodal, gshare, local two-level, tournament, perceptron) run on a trace you generate or paste from your tools, with a dashboard, MPKI, penalty cycles, storage, a step inspector and exports. By Programmer Mortada.";
+ if(/كيف (أستخدم|استخدم)|how.*(use|run).*(lab|project|trace)/.test(s))return ar
+  ?"ولّد نمطاً أو الصق أثرك (سطر لكل فرع: PC ثم T/N)، غيّر حجم الجدول وأطوال التاريخ، راقب الجدول والرسوم، وافحص أي فرع بالمؤشر خطوة بخطوة، ثم صدّر النتائج CSV/JSON."
+  :"Generate a pattern or paste your trace (one branch per line: PC then T/N), change table size and history lengths, watch the table and charts, inspect any branch with the step slider, then export CSV/JSON.";
+ return null;
+}
+async function askSab(q){
+ q=(q||"").trim();if(!q)return;
+ const local=localAnswer(q);
+ if(!local&&$("sabSend").disabled)return;
+ sabAdd(q,true);$("sabInput").value="";
+ if(local){sabAdd(local,false);return}
+ $("sabSend").disabled=true;
+ const wait=sabAdd(lang==="ar"?"صابونة تفكّر… 🔴":"Sabouna is thinking… 🔴",false);
+ try{
+  const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),20000);
+  const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{method:"POST",headers:{"Content-Type":"application/json"},signal:ctl.signal,body:JSON.stringify({message:q,project:"branch-predictor-lab",lang,history:sabHistory.slice(-10)})});
+  const data=await res.json().catch(()=>({}));clearTimeout(timer);
+  if(res.ok&&data.reply){wait.textContent=data.reply;sabHistory.push({role:"user",content:q},{role:"assistant",content:data.reply})}
+  else wait.textContent=data.error||(lang==="ar"?"خدمة صابونة العامة غير متاحة حالياً — أسئلة المشروع ونتائج أثرك أجيب عنها محلياً دائماً.":"Sabouna's general service is unavailable right now — project and trace-result questions are always answered locally.");
+ }catch(_){wait.textContent=lang==="ar"?"تعذّر الاتصال بخدمة صابونة العامة حالياً — أسئلة المشروع ونتائج أثرك أجيب عنها محلياً دائماً.":"Could not reach Sabouna's general service — project and trace-result questions are always answered locally."}
+ $("sabSend").disabled=false;
+ $("sabMsgs").scrollTop=1e9;
+}
+function setSab(open){const p=$("sabPanel");p.classList.toggle("open",open);$("sabBtn").setAttribute("aria-expanded",String(open));
+ if(open){if(!sabOpened){sabOpened=true;sabAdd(I[lang].sabHello,false)}$("sabInput").focus()}else $("sabBtn").focus()}
+$("sabBtn").onclick=()=>setSab(!$("sabPanel").classList.contains("open"));
+$("sabClose").onclick=()=>setSab(false);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sabPanel").classList.contains("open"))setSab(false)});
+$("sabSend").onclick=()=>askSab($("sabInput").value);
+$("sabInput").addEventListener("keydown",e=>{if(e.key==="Enter")askSab($("sabInput").value)});
+document.addEventListener("pointerdown",e=>moveEyes(e));
+document.addEventListener("pointermove",e=>moveEyes(e));
+function moveEyes(e){
+ const b=$("sabBtn").getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;
+ const dx=Math.max(-4,Math.min(4,(e.clientX-cx)/40)),dy=Math.max(-3,Math.min(3,(e.clientY-cy)/40));
+ $("sabBtn").querySelectorAll("i").forEach(i=>i.style.transform=`translate(${dx}px,${dy}px)`);
+}
+let rzT=null;window.addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(()=>{drawBars();drawCum()},180)});
+trace=genTrace("correlated",2000,42);
+results=runAll(trace,cfg());
+addLog(t=>t.logGen(t.patterns.correlated,fmt(trace.length,0)));
+applyLang();
+</script>
+</body>
+</html>
