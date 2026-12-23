@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مختبر تنبؤ الفروع | Branch Predictor Lab — المبرمج مرتضى</title>
-<meta name="description" content="Run eight real branch predictors (bimodal, gshare, local two-level, tournament, perceptron) on your own branch trace and compare accuracy, MPKI and pipeline penalty. Bilingual Arabic/English. Programmer Mortada.">
+<title>مختبر تنبؤ الفروع | Branch Predictor Lab — المطور مرتضى</title>
+<meta name="description" content="Run eight real branch predictors (bimodal, gshare, local two-level, tournament, perceptron) on your own branch trace and compare accuracy, MPKI and pipeline penalty. Bilingual Arabic/English. Developer Mortada.">
 <style>
 :root{--bg:#070b18;--panel:rgba(255,255,255,.06);--panel2:rgba(255,255,255,.09);--line:rgba(255,255,255,.14);--txt:#eef2ff;--mut:#9fb0d8;--acc:#ff3b4e;--acc2:#22d3ee;--acc3:#a78bfa;--ok:#34d399;--warn:#fbbf24;--bad:#f87171}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -160,7 +160,7 @@ footer .card{text-align:center}
 </main>
 
 <footer><div class="card">
-<div><b>المبرمج مرتضى / Programmer Mortada</b></div>
+<div><b>المطور مرتضى / Developer Mortada</b></div>
 <div>Instagram: <a href="https://instagram.com/hd34" target="_blank" rel="noopener">@hd34</a> · <a href="tel:+17633422732">+17633422732</a> · <a href="tel:+447576061496">+447576061496</a></div>
 <div data-i="footNote"></div>
 </div></footer>
@@ -178,7 +178,7 @@ const $=id=>document.getElementById(id);
 const PREDS=["staticNT","btfnt","oneBit","bimodal","gshare","local","tournament","perceptron"];
 const COLORS={staticNT:"#94a3b8",btfnt:"#64748b",oneBit:"#fbbf24",bimodal:"#22d3ee",gshare:"#34d399",local:"#a78bfa",tournament:"#f472b6",perceptron:"#ff3b4e"};
 const I={
-ar:{title:"مختبر تنبؤ الفروع في المعالج",subtitle:"ثمانية متنبئات حقيقية على أثر فروعك: دقة، MPKI، وكلفة خط الأنابيب — المبرمج مرتضى",
+ar:{title:"مختبر تنبؤ الفروع في المعالج",subtitle:"ثمانية متنبئات حقيقية على أثر فروعك: دقة، MPKI، وكلفة خط الأنابيب — المطور مرتضى",
 traceTitle:"🧬 أثر الفروع (Branch Trace)",traceHint:"اختر نمطاً مولّداً ببذرة ثابتة (أنماط تعليمية معلنة، ليست قياسات من برنامج حقيقي)، أو الصق/ارفع أثراً حقيقياً من أدواتك: كل سطر «PC نتيجة» مثل 0x401000 T أو 4202496,1، وكلمة backward اختيارية لفرع خلفي. الفهرسة بـ(PC>>2) كما في المتنبئات الحقيقية. نمطا الحلقات والمتناوبة حتميان لا تتأثر نتيجتهما بالبذرة. الحد الأقصى للأثر الملصوق 200000 فرع.",
 pattern:"النمط المولّد",traceLen:"طول الأثر",seed:"بذرة العشوائية",gen:"▶ توليد وتشغيل الكل",expTrace:"تصدير الأثر CSV",
 pasteLabel:"أو الصق أثرك الحقيقي هنا",usePaste:"استخدام الأثر الملصوق",useFile:"رفع ملف أثر",
@@ -206,7 +206,7 @@ logCfg:"أُعيد التشغيل بإعدادات جديدة",
 how:`1) ولّد نمطاً أو الصق أثر فروع حقيقياً من محاكيك/أدواتك. 2) غيّر حجم الجدول وأطوال التاريخ وراقب اللوحة والجدول والرسوم تتحدث فوراً. 3) افحص خطوة بخطوة عند أي فرع. 4) قارن MPKI ودورات العقوبة وحجم التخزين، وصدّر النتائج.<br><b>صدق علمي:</b> المتنبئات الثمانية منفذة بقواعدها الحقيقية المنشورة (عدادات مشبعة، Gshare بـXOR مع GHR، محلي مستويان، Tournament (Bimodal مقابل Gshare) بمختار 2-bit يتحرك عند الاختلاف فقط، Perceptron جيمينيز-لين بعتبة θ=⌊1.93h+14⌋ وأوزان مشبعة). الأنماط المولّدة تعليمية معلنة وليست آثار برامج حقيقية؛ أثرك الملصوق يُحسب كما هو. لا يوجد هنا BTB ولا توقع هدف ولا خط أنابيب كامل — عقوبة الإخفاق رقم تختاره أنت. عند تجاوز بتات التاريخ العام بتات الفهرسة يُطوى GHR بـXOR على دفعات (folded history)، وPerceptron يستخدم مداخل/4 وحدات، وعدادات 2-bit تبدأ ضعيف-غير-مأخوذ والمختار ضعيف-Bimodal، ومؤشر التصادمات يقيس تصادم فهرسة PC الأساسية.`,
 sabHello:"أهلاً! أنا صابونة AI 🔴 اسألني عن هذا المختبر، أو عن نتائج أثرك الحالية، أو أي سؤال عام.",
 chips:["ما هذا المشروع؟","ما نتائج أثري الآن؟","ما الفرق بين Gshare وPerceptron؟","ماذا يعني MPKI؟","لماذا يخسر 1-bit في الحلقات؟"]},
-en:{title:"Branch Predictor Lab",subtitle:"Eight real predictors on your branch trace: accuracy, MPKI and pipeline penalty — Programmer Mortada",
+en:{title:"Branch Predictor Lab",subtitle:"Eight real predictors on your branch trace: accuracy, MPKI and pipeline penalty — Developer Mortada",
 traceTitle:"🧬 Branch trace",traceHint:"Pick a seeded generated pattern (declared teaching patterns, not measurements from a real program), or paste/upload a real trace from your tools: one “PC outcome” per line like 0x401000 T or 4202496,1, with optional word backward. Indexing uses (PC>>2) as real predictors do. The nested-loop and alternating patterns are deterministic and ignore the seed. Pasted traces are capped at 200,000 branches.",
 pattern:"Generated pattern",traceLen:"Trace length",seed:"Random seed",gen:"▶ Generate & run all",expTrace:"Export trace CSV",
 pasteLabel:"Or paste your real trace here",usePaste:"Use pasted trace",useFile:"Upload trace file",
@@ -453,7 +453,7 @@ function applyLang(){
  const curH=$("hotSel").value||(results?results.rows[0].name:"");
  $("hotSel").innerHTML=PREDS.map(p=>`<option value="${p}">${t.predNames[p]}</option>`).join("");
  if(curH)$("hotSel").value=curH;
- $("howBody").innerHTML=t.how;document.title=lang==="ar"?t.title+" | Branch Predictor Lab — المبرمج مرتضى":"Branch Predictor Lab — Programmer Mortada";
+ $("howBody").innerHTML=t.how;document.title=lang==="ar"?t.title+" | Branch Predictor Lab — المطور مرتضى":"Branch Predictor Lab — Developer Mortada";
  $("sabClose").setAttribute("aria-label",t.close);$("prevBtn").setAttribute("aria-label",t.prev);$("nextBtn").setAttribute("aria-label",t.next);
  $("chart").setAttribute("aria-label",t.chartAria);$("cumChart").setAttribute("aria-label",t.cumAria);
  renderLog();
@@ -533,8 +533,8 @@ function localAnswer(q){
   ?"متنبئ 1-bit يقلب رأيه عند أول نتيجة مخالفة، ففي حلقة تتكرر 11 مرة ثم تخرج مرة يخفق مرتين كل دورة: عند الخروج وعند أول تكرار بعدها. عداد 2-bit المشبع يحتاج مخالفتين متتاليتين ليقلب، فيخفق مرة واحدة فقط عند الخروج. جرّب نمط «حلقات متداخلة» وقارن."
   :"A 1-bit predictor flips on the first contrary outcome, so a loop taken 11 times then exiting misses twice per cycle: at the exit and at the first taken after it. A 2-bit saturating counter needs two contrary outcomes to flip, missing only at the exit. Try the nested-loops pattern and compare.";
  if(/هذا المشروع|هذا المختبر|this (project|lab|app)|what is this/.test(s))return ar
-  ?"مختبر تنبؤ فروع حقيقي: ثمانية متنبئات بقواعدها المنشورة (ثابت غير مأخوذ، ثابت BTFNT، ‏1-bit، Bimodal، Gshare، محلي مستويان، Tournament، Perceptron) تعمل على أثر فروع تولّده أو تلصقه من أدواتك، مع لوحة مؤشرات وMPKI ودورات عقوبة وحجم تخزين ومفتش خطوة بخطوة وتصدير. من المبرمج مرتضى."
-  :"A real branch-prediction lab: eight predictors with their published rules (static not-taken, static BTFNT, 1-bit, bimodal, gshare, local two-level, tournament, perceptron) run on a trace you generate or paste from your tools, with a dashboard, MPKI, penalty cycles, storage, a step inspector and exports. By Programmer Mortada.";
+  ?"مختبر تنبؤ فروع حقيقي: ثمانية متنبئات بقواعدها المنشورة (ثابت غير مأخوذ، ثابت BTFNT، ‏1-bit، Bimodal، Gshare، محلي مستويان، Tournament، Perceptron) تعمل على أثر فروع تولّده أو تلصقه من أدواتك، مع لوحة مؤشرات وMPKI ودورات عقوبة وحجم تخزين ومفتش خطوة بخطوة وتصدير. من المطور مرتضى."
+  :"A real branch-prediction lab: eight predictors with their published rules (static not-taken, static BTFNT, 1-bit, bimodal, gshare, local two-level, tournament, perceptron) run on a trace you generate or paste from your tools, with a dashboard, MPKI, penalty cycles, storage, a step inspector and exports. By Developer Mortada.";
  if(/كيف (أستخدم|استخدم)|how.*(use|run).*(lab|project|trace)/.test(s))return ar
   ?"ولّد نمطاً أو الصق أثرك (سطر لكل فرع: PC ثم T/N)، غيّر حجم الجدول وأطوال التاريخ، راقب الجدول والرسوم، وافحص أي فرع بالمؤشر خطوة بخطوة، ثم صدّر النتائج CSV/JSON."
   :"Generate a pattern or paste your trace (one branch per line: PC then T/N), change table size and history lengths, watch the table and charts, inspect any branch with the step slider, then export CSV/JSON.";

@@ -1,6 +1,6 @@
 # مختبر تنبؤ الفروع | Branch Predictor Lab
 
-**المبرمج مرتضى / Programmer Mortada**
+**المطور مرتضى / Developer Mortada**
 
 ## العربية
 مختبر هندسة كمبيوتر حقيقي: ثمانية متنبئات فروع بقواعدها المنشورة — ثابت غير مأخوذ، ثابت BTFNT، ‏1-bit، ‏Bimodal بعدّادات 2-bit مشبعة، ‏Gshare (PC XOR سجل التاريخ العام)، محلي مستويان، ‏Tournament (Bimodal مقابل Gshare) بمختار 2-bit يتحرك عند الاختلاف فقط، وPerceptron جيمينيز-لين بعتبة θ=⌊1.93h+14⌋ وأوزان مشبعة — تعمل كلها على أثر الفروع نفسه وتُقارن بالدقة والإخفاقات وMPKI ودورات عقوبة خط الأنابيب وحجم تخزين الحالة بالبت.
@@ -42,4 +42,4 @@ A real computer-engineering lab: eight branch predictors with their published ru
 - Instagram: [@hd34](https://instagram.com/hd34)
 - Phone: [+17633422732](tel:+17633422732) · [+447576061496](tel:+447576061496)
 
-المبرمج مرتضى / Programmer Mortada
+المطور مرتضى / Developer Mortada
